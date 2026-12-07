@@ -1,0 +1,72 @@
+======================================================================
+Pipeline run-1: baseline on clean data
+======================================================================
+  eval     PASS (0 anomalies)
+  serving  PASS (0 anomalies)
+
+======================================================================
+Pipeline run-2-drifted: drifted serving data
+======================================================================
+  eval     PASS (0 anomalies)
+  serving  FAIL (2 anomalies)
+
+======================================================================
+Pipeline run-3-missing: serving file missing
+======================================================================
+  run stopped: DataIngestion failed: [Errno 2] No such file or directory: 'data/serving/missing.csv'
+
+======================================================================
+Pipeline run-4-rerun: same inputs as run-1
+======================================================================
+  eval     PASS (0 anomalies)
+  serving  PASS (0 anomalies)
+
+======================================================================
+Runs recorded in the metadata store
+======================================================================
+run-1            started 2026-12-07T00:16:09+00:00  10 executions (10 COMPLETE)
+run-2-drifted    started 2026-12-07T00:16:18+00:00  10 executions (7 CACHED, 3 COMPLETE)
+run-3-missing    started 2026-12-07T00:16:19+00:00  5 executions (4 CACHED, 1 FAILED)
+    DataIngestion#25[FAILED]: FileNotFoundError: [Errno 2] No such file or directory: 'data/serving/missing.csv'
+run-4-rerun      started 2026-12-07T00:16:20+00:00  10 executions (10 CACHED)
+
+======================================================================
+Failing validations and the data they came from
+======================================================================
+ExampleAnomalies#13(anomaly_count=2, split=serving, status=FAIL)
+  file:     workspace/outputs/ExampleValidator/20/anomalies.pbtxt
+  runs:     run-2-drifted
+  root data: DataSet#1(num_rows=10000, split=train) data/train/data.csv sha256=ffeedcf63bfe
+  root data: DataSet#11(num_rows=100, split=serving) workspace/serving_drifted.csv sha256=6848e33bb1ad
+
+======================================================================
+Upstream trace of artifact #13
+======================================================================
+ExampleAnomalies#13(anomaly_count=2, split=serving, status=FAIL)  <- ExampleValidator#20[COMPLETE]
+    Schema#8(kind=curated)  <- SchemaCuration#8[COMPLETE]
+        Schema#7(kind=inferred)  <- SchemaGen#7[COMPLETE]
+            ExampleStatistics#2(split=train)  <- StatisticsGen#2[COMPLETE]
+                DataSet#1(num_rows=10000, split=train)  <- DataIngestion#1[COMPLETE]
+    ExampleStatistics#12(split=serving)  <- StatisticsGen#16[COMPLETE]
+        DataSet#11(num_rows=100, split=serving)  <- DataIngestion#15[COMPLETE]
+
+======================================================================
+Impact analysis: everything derived from the train DataSet #1
+======================================================================
+Artifacts derived from DataSet#1(num_rows=10000, split=train):
+  ExampleStatistics#2(split=train)
+  Schema#7(kind=inferred)
+  Schema#8(kind=curated)
+  ExampleAnomalies#9(anomaly_count=0, split=eval, status=PASS)
+  ExampleAnomalies#10(anomaly_count=0, split=serving, status=PASS)
+  ExampleAnomalies#13(anomaly_count=2, split=serving, status=FAIL)
+
+======================================================================
+Lineage graphs
+======================================================================
+  wrote workspace/lineage_run-1.md
+  wrote workspace/lineage_run-2-drifted.md
+  wrote workspace/lineage_run-3-missing.md
+  wrote workspace/lineage_run-4-rerun.md
+
+Demo finished successfully.

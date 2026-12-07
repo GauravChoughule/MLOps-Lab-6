@@ -1,0 +1,11 @@
+services:
+  lab:
+    build: .
+    image: mlops-lab6
+    # ml-metadata wheels are x86_64; Apple Silicon Macs run this under emulation.
+    platform: linux/amd64
+    volumes:
+      - ./workspace:/app/workspace  # metadata store + step outputs, kept on the host
+      - ./src:/app/src              # code edits apply without a rebuild
+      - ./tests:/app/tests
+      - ./pytest.ini:/app/pytest.ini
